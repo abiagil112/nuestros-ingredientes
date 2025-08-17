@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confianza Solar - Ingredientes y Escaneo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/quagga/0.12.1/quagga.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            margin: 0;
+            background: #ffe6f0;
+            color: #333;
+        }
+
+        header {
+            background-color: #ff99cc;
+            padding: 20px;
+            text-align: center;
+            color: white;
+            font-size: 2em;
+            font-weight: bold;
+            position: relative;
+        }
+
+        header .icon-header {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 1.5em;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 30px auto;
+            background-color: #fff0f5;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #ff3399;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input[type="text"] {
+            width: 80%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border: 1px solid #ff99cc;
+            font-size: 1em;
+        }
+
+        button {
+            padding: 12px 25px;
+            background-color: #ff66b2;
+            border: none;
+            color: white;
+            font-size: 1em;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        button:hover {
+            background-color: #ff3399;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #ffe6f0;
+            border-radius: 10px;
+            font-size: 1em;
+            position: relative;
+        }
+
+        .tooltip {
+            display: inline-block;
+            position: relative;
+            cursor: pointer;
+            color: #ff3399;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: #ffb3d9;
+            color: #000;
+            text-align: center;
+            padding: 10px;
+            border-radius: 10px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%; 
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        #scanner {
+            margin-top: 20px;
+            width: 100%;
+            max-width: 400px;
+            height: 300px;
+            border: 2px solid #ff99cc;
+            border-radius: 10px;
+        }
+
+        .icon-inline {
+            margin-right: 5px;
+            color: #ff3399;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    Confianza Solar
+    <i class="fas fa-sun icon-header"></i>
+</header>
+
+<div class="container">
+    <h2><i class="fas fa-search icon-inline"></i> Consulta de Ingredientes y Escaneo</h2>
+    <p>Escribe un ingrediente o escanea un código de barras para conocer su función y seguridad.</p>
+    
+    <!-- Buscador de ingredientes -->
+    <input type="text" id="ingredientInput" placeholder="Ej: Óxido de Zinc">
+    <button onclick="searchIngredient()">Buscar Ingrediente</button>
+    
+    <!-- Escaneo de código de barras -->
+    <div>
+        <button onclick="startScanner()"><i class="fas fa-barcode"></i> Escanear Código</button>
+    </div>
+    
+    <div id="scanner"></div>
+    
+    <div class="result" id="result">
+        Los resultados aparecerán aquí...
+    </div>
+</div>
+
+<script>
+    // Base de datos simulada con tooltips
+    const ingredientsDB = {
+        "Óxido de Zinc": {
+            info: "Protege la piel de los rayos UVB y UVA. Seguro para todo tipo de piel.",
+            tooltip: "Mineral natural, actúa como barrera física contra el sol."
+        },
+        "Avobenzona": {
+            info: "Filtro químico que protege contra rayos UVA.",
+            tooltip: "Absorbe rayos UVA, ideal para prevenir envejecimiento prematuro."
+        },
+        "Octocrileno": {
+            info: "Ayuda a estabilizar otros filtros solares y protege contra UVB.",
+            tooltip: "Protege la piel y prolonga la efectividad de otros filtros."
+        },
+        "Ácido Hialurónico": {
+            info: "Hidrata y mantiene la piel suave.",
+            tooltip: "Atrae y retiene agua en la piel, mejorando la hidratación."
+        }
+    };
+
+    const barcodeDB = {
+        "123456789012": "Protector Solar FPS 50 - Contiene Óxido de Zinc y Avobenzona. Ideal para piel sensible.",
+        "987654321098": "Protector Solar FPS 30 - Contiene Octocrileno y Ácido Hialurónico. Hidratante y seguro."
+    };
+
+    function searchIngredient() {
+        const ingredient = document.getElementById('ingredientInput').value.trim();
+        const resultDiv = document.getElementById('result');
+        if (!ingredient) {
+            resultDiv.innerHTML = "Por favor ingresa un ingrediente.";
+            return;
+        }
+        if (ingredientsDB[ingredient]) {
+            const data = ingredientsDB[ingredient];
+            resultDiv.innerHTML = `<strong>${ingredient}</strong>: ${data.info} <span class="tooltip"><i class="fas fa-info-circle"></i>
+            <span class="tooltiptext">${data.tooltip}</span></span>`;
+        } else {
+            resultDiv.innerHTML = "Ingrediente no encontrado. Intenta con otro nombre.";
+        }
+    }
+
+    function startScanner() {
+        const resultDiv = document.getElementById('result');
+        Quagga.init({
+            inputStream : {
+                name : "Live",
+                type : "LiveStream",
+                target: document.querySelector('#scanner'),
+                constraints: { facingMode: "environment" }
+            },
+            decoder : { readers : ["ean_reader"] }
+        }, function(err) {
+            if (err) {
+                console.error(err);
+                resultDiv.innerHTML = "Error al iniciar el escáner.";
+                return;
+            }
+            Quagga.start();
+            resultDiv.innerHTML = "Escaneando código de barras...";
+        });
+
+        Quagga.onDetected(function(data) {
+            const code = data.codeResult.code;
+            Quagga.stop();
+            if(barcodeDB[code]){
+                resultDiv.innerHTML = `<strong>Código ${code}</strong>: ${barcodeDB[code]}`;
+            } else {
+                resultDiv.innerHTML = `Código ${code} no encontrado en la base de datos.`;
+            }
+        });
+    }
+</script>
+
+</body>
+</html>
